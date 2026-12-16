@@ -1,0 +1,25 @@
+metadata:
+  id: "CKV2_LZ_4"
+  name: "Key Vault must be private: public network access off, RBAC on, default network action Deny"
+  category: "ENCRYPTION"
+  guideline: "Secrets are reachable only through a Private Endpoint and only by identities granted Entra ID RBAC roles."
+definition:
+  and:
+    - cond_type: "attribute"
+      resource_types:
+        - "azurerm_key_vault"
+      attribute: "public_network_access_enabled"
+      operator: "equals"
+      value: false
+    - cond_type: "attribute"
+      resource_types:
+        - "azurerm_key_vault"
+      attribute: "rbac_authorization_enabled"
+      operator: "equals"
+      value: true
+    - cond_type: "attribute"
+      resource_types:
+        - "azurerm_key_vault"
+      attribute: "network_acls.default_action"
+      operator: "equals"
+      value: "Deny"

@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars for local runs. terraform.tfvars is git-ignored.
+# In CI these values come from GitHub environment variables (TF_VAR_*).
+
+subscription_id        = "00000000-0000-0000-0000-000000000000"
+owner                  = "platform-team"
+security_contact_email = "security@example.com"
+
+# Optional: Entra ID group object IDs
+# platform_admins_group_object_id  = "00000000-0000-0000-0000-000000000000"
+# key_vault_admins_group_object_id = "00000000-0000-0000-0000-000000000000"
+
+# Set to false to plan or test without Azure Firewall cost.
+# deploy_firewall = false

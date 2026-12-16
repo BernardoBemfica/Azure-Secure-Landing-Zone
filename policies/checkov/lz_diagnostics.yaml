@@ -1,0 +1,20 @@
+metadata:
+  id: "CKV2_LZ_1"
+  name: "Key Vaults and Azure Firewalls must send diagnostics to Log Analytics"
+  category: "LOGGING"
+  guideline: "Vault access and firewall decisions must be queryable centrally (KQL, Sentinel) for detection and investigation."
+definition:
+  and:
+    - cond_type: "filter"
+      attribute: "resource_type"
+      value:
+        - "azurerm_key_vault"
+        - "azurerm_firewall"
+      operator: "within"
+    - cond_type: "connection"
+      resource_types:
+        - "azurerm_key_vault"
+        - "azurerm_firewall"
+      connected_resource_types:
+        - "azurerm_monitor_diagnostic_setting"
+      operator: "exists"

@@ -1,0 +1,96 @@
+# Software bill of materials for every change to main and every release.
+#
+# 1. Package the repository as a release tarball (the artifact we "ship").
+# 2. Syft catalogs what it depends on: Terraform providers (from the lock
+#    file) and the GitHub Actions used by the pipelines.
+# 3. The SBOM is bound to the tarball's SHA-256 with a signed attestation
+#    (Sigstore, via GitHub's attest-sbom). Anyone can verify it with:
+#      gh attestation verify <tarball> --repo <owner>/<repo> \
+#        --predicate-type https://spdx.dev/Document/v2.3
+
+name: sbom
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sbom-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_VERSION: "1.17.3"
+
+jobs:
+  sbom:
+    name: Generate, attest and publish SBOM
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Sigstore signing identity
+      attestations: write # store the attestation on GitHub
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      # Resolves provider versions and writes .terraform.lock.hcl (with hashes)
+      # if it is not committed yet, so Syft can catalog exact provider versions.
+      - name: Resolve Terraform providers
+        working-directory: environments/dev
+        run: terraform init -backend=false -input=false
+
+      - name: Package release tarball
+        id: package
+        run: |
+          name="azure-secure-landing-zone-${GITHUB_SHA::12}.tar.gz"
+          tar --exclude=.git --exclude='**/.terraform' -czf "/tmp/$name" .
+          mv "/tmp/$name" .
+          echo "tarball=$name" >> "$GITHUB_OUTPUT"
+
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+
+      - name: Attest SBOM to the tarball
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: ${{ steps.package.outputs.tarball }}
+          sbom-path: sbom.spdx.json
+
+      - name: Upload tarball and SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-and-sbom
+          path: |
+            ${{ steps.package.outputs.tarball }}
+            sbom.spdx.json
+            sbom.cdx.json
+          retention-days: 30

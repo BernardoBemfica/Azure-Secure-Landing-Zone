@@ -1,0 +1,25 @@
+# Keeps pinned action SHAs and Terraform providers current. Dependabot
+# updates the SHA and the version comment together, so pinning stays cheap.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: terraform
+    directories:
+      - "/environments/dev"
+      - "/modules/*"
+    schedule:
+      interval: weekly
+    groups:
+      terraform-providers:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps"

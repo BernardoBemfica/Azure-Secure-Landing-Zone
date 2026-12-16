@@ -1,0 +1,19 @@
+metadata:
+  id: "CKV2_LZ_3"
+  name: "Workload subnets must disable default outbound internet access"
+  category: "NETWORKING"
+  guideline: "Without this, VMs get an implicit public egress IP that bypasses the hub firewall."
+definition:
+  or:
+    - cond_type: "attribute"
+      resource_types:
+        - "azurerm_subnet"
+      attribute: "name"
+      operator: "equals"
+      value: "AzureFirewallSubnet"
+    - cond_type: "attribute"
+      resource_types:
+        - "azurerm_subnet"
+      attribute: "default_outbound_access_enabled"
+      operator: "equals"
+      value: false

@@ -1,0 +1,14 @@
+# Checkov configuration used locally and in CI.
+directory:
+  - .
+framework:
+  - terraform
+external-checks-dir:
+  - policies/checkov
+# Evaluate the dev environment through its module calls so variables resolve.
+download-external-modules: false
+skip-download: true
+compact: true
+quiet: true
+# Inline skips (#checkov:skip=ID:reason) are allowed but must carry a reason;
+# they are listed in docs/controls-mapping.md.

@@ -1,0 +1,33 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Local values (examples are committed, real files are not)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+backend.hcl
+
+# Scanner output
+*.sarif
+results_*.xml
+
+# SBOM build output
+sbom.*.json
+azure-secure-landing-zone-*.tar.gz
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

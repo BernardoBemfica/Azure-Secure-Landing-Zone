@@ -1,0 +1,19 @@
+metadata:
+  id: "CKV2_LZ_2"
+  name: "Every subnet except AzureFirewallSubnet must be associated with an NSG"
+  category: "NETWORKING"
+  guideline: "Subnets without an NSG have no layer-4 filtering. AzureFirewallSubnet is exempt because Azure does not support NSGs on it."
+definition:
+  or:
+    - cond_type: "attribute"
+      resource_types:
+        - "azurerm_subnet"
+      attribute: "name"
+      operator: "equals"
+      value: "AzureFirewallSubnet"
+    - cond_type: "connection"
+      resource_types:
+        - "azurerm_subnet"
+      connected_resource_types:
+        - "azurerm_subnet_network_security_group_association"
+      operator: "exists"
